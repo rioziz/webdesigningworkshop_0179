@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Menu - Display & Float</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+
+        /* 1. Block element for full-width section */
+        .nav-section {
+            display: block;
+            width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            box-sizing: border-box;
+        }
+
+        /* 2. Inline navigation (Home About Services Contact) */
+        .inline-nav a {
+            display: inline;
+            margin-right: 18px;
+            text-decoration: none;
+            color: #1a4b8c;
+            font-weight: bold;
+        }
+
+        /* 3. Inline-block navigation (Dashboard Profile Messages Logout) */
+        .inline-block-nav {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .inline-block-nav li {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .inline-block-nav a {
+            display: inline-block;
+            padding: 8px 14px;
+            background-color: #1a4b8c;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+
+        /* 4. Float navigation + Clear to prevent overlap */
+        .float-nav .brand {
+            float: left;
+            font-size: 18px;
+            font-weight: bold;
+            color: #222222;
+            padding: 6px 0;
+        }
+
+        .float-nav .menu {
+            float: right;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .float-nav .menu li {
+            float: left;
+            margin-left: 14px;
+        }
+
+        .float-nav .menu a {
+            display: block;
+            padding: 6px 10px;
+            text-decoration: none;
+            color: #1a4b8c;
+        }
+
+        .clearfix::after {
+            content: "";
+            display: block;
+            clear: both;
+        }
+
+        .after-float {
+            clear: both;
+            background-color: #e9eef5;
+            padding: 12px 16px;
+            border-left: 4px solid #1a4b8c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Inline menu -->
+    <div class="nav-section inline-nav">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+    </div>
+
+    <!-- Inline-block menu -->
+    <div class="nav-section">
+        <ul class="inline-block-nav">
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#profile">Profile</a></li>
+            <li><a href="#messages">Messages</a></li>
+            <li><a href="#logout">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Float-based navbar -->
+    <div class="nav-section float-nav clearfix">
+        <div class="brand">My Website Navigation</div>
+        <ul class="menu">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </div>
+
+    <!-- Content below floated elements using clear -->
+    <div class="after-float">
+        Content placed cleanly below the floated navigation bar using <code>clear</code>.
+    </div>
+
+</body>
+</html>
