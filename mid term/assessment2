@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Student Profile Card</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef2f7;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .main-heading {
+            background-color: #17365d;
+            color: white;
+            width: 270px;
+            text-align: center;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .profile-card {
+            width: 330px;
+            background-color: white;
+            border: 2px solid #17365d;
+            border-radius: 20px;
+            padding: 18px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .profile-pic {
+            width: 125px;
+            height: 125px;
+            border-radius: 12px;
+            border: 3px solid #17365d;
+            object-fit: cover;
+            margin-bottom: 12px;
+        }
+
+        .name {
+            background-color: #17365d;
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 19px;
+            margin-bottom: 15px;
+        }
+
+        .info {
+            text-align: left;
+            padding: 0 8px;
+            line-height: 2;
+            color: #263b50;
+            font-size: 14px;
+        }
+
+        .about {
+            background-color: #c5e3f6;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #17365d;
+        }
+
+        .about h3 {
+            background-color: #a5d2ee;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 0;
+        }
+
+        .about p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2 class="main-heading">Student Profile Card</h2>
+
+    <div class="profile-card">
+
+        <img src="profile.jpg" alt="Student Photo" class="profile-pic">
+
+        <h3 class="name">Saksham Singh</h3>
+
+        <div class="info">
+            <p>🎓 Roll No: 32</p>
+            <p>🏫 Branch: CSE 12</p>
+            <p>✉ Email: saksham@example.com</p>
+        </div>
+
+        <div class="about">
+            <h3>About Me</h3>
+            <p>
+                I am a Computer Science student
+                interested in coding and learning
+                new technologies.
+            </p>
+        </div>
+
+    </div>
+
+</body>
+</html>

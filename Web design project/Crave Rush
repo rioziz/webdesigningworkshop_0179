@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CraveRush — Fast Food Delivery by Saksham Singh</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            crave: {
+              charcoal: '#1E1E24',
+              charcoalLight: '#2A2A33',
+              crimson: '#D62828',
+              crimsonHover: '#B91C1C',
+              amber: '#F77F00',
+              gold: '#FCBF49',
+              cream: '#FDF8F2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FDF8F2;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbars on horizontal strips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Card lift animation */
+    .food-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .food-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 30px -12px rgba(214, 40, 40, 0.18);
+    }
+
+    /* Hero bottom fade into cream */
+    .hero-fade {
+      background: linear-gradient(to bottom, rgba(253, 248, 242, 0) 0%, rgba(253, 248, 242, 0.85) 75%, #FDF8F2 100%);
+    }
+
+    /* Vertical side acknowledgement tab */
+    .dev-side-tab {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+    }
+
+    /* Drawer transitions */
+    .drawer-backdrop {
+      transition: opacity 0.3s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Veg / Non-Veg indicator box */
+    .diet-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+    .diet-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+    }
+
+    /* Toast animation */
+    @keyframes toastSlideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim {
+      animation: toastSlideUp 0.25s ease-out forwards;
+    }
+
+    /* Order tracker progress animation */
+    @keyframes pulseStep {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    .step-active {
+      animation: pulseStep 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="text-crave-charcoal antialiased min-h-screen flex flex-col">
+
+  <!-- ========================================================= -->
+  <!-- FIXED VERTICAL DEVELOPER ACKNOWLEDGEMENT BADGE (RIGHT)    -->
+  <!-- ========================================================= -->
+  <div class="fixed right-0 top-1/2 -translate-y-1/2 z-50 group flex items-center">
+    <!-- Expandable Hover Creator Card -->
+    <div class="mr-2 hidden sm:flex flex-col w-72 rounded-2xl bg-crave-charcoal/95 backdrop-blur-md text-white p-4 shadow-2xl border border-crave-gold/30 opacity-0 translate-x-4 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto transition-all duration-300">
+      <div class="flex items-center gap-3 mb-2.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-crave-crimson via-crave-amber to-crave-gold flex items-center justify-center text-white font-black text-base shadow-lg">
+          SS
+        </div>
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-crave-gold font-bold">Creator & Developer</p>
+          <h4 class="font-extrabold text-sm leading-tight">Saksham Singh</h4>
+        </div>
+      </div>
+      <div class="text-xs text-slate-200 space-y-1.5 border-t border-white/10 pt-2.5">
+        <p><i class="fa-solid fa-graduation-cap text-crave-gold w-4"></i> B.Tech CSE • Section CSE - 12</p>
+        <p><i class="fa-solid fa-id-card text-crave-gold w-4"></i> Roll No: <span class="font-mono text-amber-300">2026B01010179</span></p>
+        <p><i class="fa-solid fa-building-columns text-crave-gold w-4"></i> ABES Engineering College</p>
+        <p><i class="fa-solid fa-utensils text-crave-crimson w-4"></i> Project: CraveRush Food App</p>
+      </div>
+      <p class="text-[10px] text-slate-400 mt-2.5 italic">
+        Click the side badge anytime to open the full acknowledgement card.
+      </p>
+    </div>
+
+    <!-- Vertical Tab Button -->
+    <button
+      type="button"
+      onclick="openDevModal()"
+      aria-label="Designed by Saksham Singh"
+      class="dev-side-tab bg-gradient-to-b from-crave-charcoal via-crave-crimson to-crave-charcoal text-white border border-r-0 border-crave-gold/60 py-4 px-2.5 rounded-r-xl shadow-2xl hover:border-crave-gold hover:text-crave-gold transition-colors cursor-pointer flex items-center gap-2"
+    >
+      <span class="w-2 h-2 rounded-full bg-crave-gold animate-pulse"></span>
+      <span class="text-[11px] font-extrabold tracking-widest uppercase">DESIGNED BY SAKSHAM SINGH</span>
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TOP NAVIGATION BAR (DEEP CHARCOAL #1E1E24)                -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-40 shadow-lg">
+    <div class="bg-crave-charcoal text-white px-3 sm:px-5 py-2.5">
+      <div class="max-w-[1500px] mx-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-4">
+
+        <!-- Brand Logo + Delivery Location -->
+        <div class="flex items-center gap-2 sm:gap-4">
+          <a href="#" onclick="resetFilters(); return false;" class="flex items-center gap-2 px-2 py-1 rounded-lg border border-transparent hover:border-white/20 transition shrink-0">
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-crave-crimson to-crave-amber flex items-center justify-center shadow-md">
+              <i class="fa-solid fa-fire-flame-curved text-white text-base sm:text-lg"></i>
+            </span>
+            <div class="leading-none">
+              <span class="text-xl sm:text-2xl font-black tracking-tight text-white">Crave<span class="text-crave-gold">Rush</span></span>
+              <span class="block text-[9px] uppercase tracking-widest text-crave-amber font-bold">20-Min Express</span>
+            </div>
+          </a>
+
+          <!-- Delivery Location Indicator -->
+          <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-transparent hover:border-white/20 transition cursor-pointer shrink-0">
+            <i class="fa-solid fa-location-dot text-crave-crimson text-base"></i>
+            <div class="leading-tight">
+              <p class="text-[10px] text-slate-300 uppercase tracking-wide">Deliver to</p>
+              <p class="text-xs font-bold text-white flex items-center gap-1">Ghaziabad / Noida <i class="fa-solid fa-chevron-down text-[9px] text-crave-gold"></i></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Search Bar with Category Dropdown -->
+        <div class="order-3 lg:order-2 w-full lg:flex-1 lg:max-w-3xl flex rounded-xl overflow-hidden ring-2 ring-transparent focus-within:ring-crave-gold bg-white shadow-sm">
+          <select
+            id="searchCategorySelect"
+            aria-label="Filter menu category"
+            class="bg-orange-50 hover:bg-orange-100 text-crave-charcoal text-xs sm:text-sm font-semibold px-2.5 sm:px-3 py-2.5 border-r border-slate-200 outline-none cursor-pointer max-w-[115px] sm:max-w-[145px]"
+          >
+            <option value="All">All</option>
+            <option value="Burgers">Burgers</option>
+            <option value="Pizzas">Pizzas</option>
+            <option value="Sides">Sides</option>
+            <option value="Drinks">Drinks</option>
+            <option value="Combos">Combos</option>
+            <option value="Desserts">Desserts</option>
+          </select>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Search burgers, pizzas, loaded fries, shakes, combos..."
+            class="flex-1 px-3 py-2.5 text-sm text-crave-charcoal placeholder-slate-400 outline-none min-w-0"
+          />
+          <button
+            id="searchBtn"
+            type="button"
+            aria-label="Search menu"
+            class="bg-crave-crimson hover:bg-crave-crimsonHover text-white px-4 sm:px-5 flex items-center justify-center transition cursor-pointer"
+          >
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+          </button>
+        </div>
+
+        <!-- Right Controls: Promo Hint + Cart Button -->
+        <div class="order-2 lg:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
+          <div class="hidden xl:flex flex-col text-right leading-tight pr-1">
+            <span class="text-[10px] text-crave-gold uppercase font-bold tracking-wider">Use Code CRAVE20</span>
+            <span class="text-xs font-semibold text-slate-200">20% Off First Order</span>
+          </div>
+
+          <button
+            id="openCartBtn"
+            type="button"
+            class="flex items-center gap-2 bg-crave-crimson hover:bg-crave-crimsonHover text-white px-3.5 sm:px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer relative"
+          >
+            <div class="relative">
+              <i class="fa-solid fa-bag-shopping text-base sm:text-lg"></i>
+              <span
+                id="cartCountBadge"
+                class="absolute -top-2.5 -right-2.5 bg-crave-gold text-crave-charcoal text-[11px] font-black min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center shadow"
+              >0</span>
+            </div>
+            <span class="hidden sm:inline">Cart</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secondary Quick Strip -->
+    <nav class="bg-crave-charcoalLight text-white text-xs sm:text-sm px-3 sm:px-5 py-2 border-t border-white/10 overflow-x-auto no-scrollbar">
+      <div class="max-w-[1500px] mx-auto flex items-center gap-2 whitespace-nowrap">
+        <span class="inline-flex items-center gap-1.5 text-crave-gold font-bold mr-1">
+          <i class="fa-solid fa-bolt"></i> Hot Now:
+        </span>
+        <button onclick="setCategory('Combos')" class="px-2.5 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">Value Combos</button>
+        <button onclick="setCategory('Burgers')" class="px-2.5 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">Smash Burgers</button>
+        <button onclick="setCategory('Pizzas')" class="px-2.5 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">Stone-Fired Pizzas</button>
+        <button onclick="setCategory('Sides')" class="px-2.5 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">Crispy Sides</button>
+        <button onclick="setCategory('Drinks')" class="px-2.5 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">Thick Shakes</button>
+        <button onclick="setCategory('Desserts')" class="px-2.5 py-1 rounded-full hover:bg-white/10 transition cursor-pointer">Sweet Treats</button>
+        <span class="ml-auto hidden md:inline-flex items-center gap-1.5 text-xs text-slate-300">
+          <i class="fa-solid fa-clock text-crave-amber"></i> Express delivery to Ghaziabad / Noida
+        </span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- INTERACTIVE HERO CAROUSEL                                 -->
+  <!-- ========================================================= -->
+  <section class="relative max-w-[1500px] w-full mx-auto overflow-hidden">
+    <div id="heroCarousel" class="relative h-[270px] sm:h-[360px] md:h-[420px] w-full">
+      <!-- Slides injected by JS -->
+    </div>
+
+    <button
+      id="prevSlideBtn"
+      type="button"
+      aria-label="Previous slide"
+      class="absolute left-3 top-1/3 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/35 hover:bg-black/65 text-white flex items-center justify-center backdrop-blur-sm transition cursor-pointer z-20"
+    >
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button
+      id="nextSlideBtn"
+      type="button"
+      aria-label="Next slide"
+      class="absolute right-3 top-1/3 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/35 hover:bg-black/65 text-white flex items-center justify-center backdrop-blur-sm transition cursor-pointer z-20"
+    >
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
+    <div class="hero-fade absolute inset-x-0 bottom-0 h-28 pointer-events-none z-10"></div>
+    <div id="heroDots" class="absolute bottom-7 left-1/2 -translate-x-1/2 flex gap-2 z-20"></div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- MAIN MENU SECTION                                         -->
+  <!-- ========================================================= -->
+  <main class="max-w-[1500px] w-full mx-auto px-3 sm:px-5 -mt-10 relative z-20 flex-1 pb-16">
+
+    <!-- Filter & Sort Toolbar -->
+    <div class="bg-white/95 backdrop-blur-md rounded-2xl shadow-sm border border-orange-200/70 p-3 sm:p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:pb-0">
+        <!-- Category tabs injected dynamically -->
+      </div>
+
+      <div class="flex items-center justify-between md:justify-end gap-3 shrink-0">
+        <span id="resultsCount" class="text-xs sm:text-sm text-slate-600 font-medium">Showing 12 items</span>
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" class="text-xs font-bold text-slate-600 hidden sm:inline">Sort:</label>
+          <select
+            id="sortSelect"
+            class="bg-crave-cream border border-orange-200 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-crave-charcoal outline-none focus:ring-2 focus:ring-crave-amber cursor-pointer"
+          >
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="rating">Top Rated</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Responsive Menu Grid -->
+    <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <!-- Cards injected dynamically -->
+    </div>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden bg-white rounded-2xl shadow-sm border border-orange-200 p-12 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-orange-100 text-crave-crimson flex items-center justify-center text-2xl">
+        <i class="fa-solid fa-burger"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-crave-charcoal">No dishes match your search</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-5">Try another keyword or clear your filters to browse the full CraveRush menu.</p>
+      <button onclick="resetFilters()" class="bg-crave-crimson hover:bg-crave-crimsonHover text-white font-bold text-sm px-6 py-2.5 rounded-full shadow transition cursor-pointer">
+        Show Full Menu
+      </button>
+    </div>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- FOOTER WITH ACKNOWLEDGEMENT                               -->
+  <!-- ========================================================= -->
+  <footer class="mt-auto">
+    <button
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+      class="w-full bg-crave-charcoalLight hover:bg-crave-crimson text-white text-xs sm:text-sm font-bold py-3.5 transition cursor-pointer"
+    >
+      <i class="fa-solid fa-arrow-up mr-1.5"></i> Back to Top
+    </button>
+
+    <div class="bg-crave-charcoal text-slate-300 px-5 py-10">
+      <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-xs sm:text-sm">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-crave-crimson to-crave-amber flex items-center justify-center text-white">
+              <i class="fa-solid fa-fire-flame-curved text-xs"></i>
+            </span>
+            <span class="font-black text-lg text-white">Crave<span class="text-crave-gold">Rush</span></span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Hot, fresh & blazing fast food delivered to your doorstep in 20 minutes across Ghaziabad & Noida.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-3">Popular Menu</h4>
+          <ul class="space-y-2 text-xs">
+            <li><button onclick="setCategory('Burgers')" class="hover:text-crave-gold cursor-pointer">Smash Burgers</button></li>
+            <li><button onclick="setCategory('Pizzas')" class="hover:text-crave-gold cursor-pointer">Wood-Fired Pizzas</button></li>
+            <li><button onclick="setCategory('Combos')" class="hover:text-crave-gold cursor-pointer">Feast Combos</button></li>
+            <li><button onclick="setCategory('Desserts')" class="hover:text-crave-gold cursor-pointer">Desserts & Shakes</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-3">Offers & Perks</h4>
+          <ul class="space-y-2 text-xs">
+            <li>Use code <span class="text-crave-gold font-mono font-bold">CRAVE20</span> (20% Off)</li>
+            <li>Free delivery on orders ₹299+</li>
+            <li>20-Minute Express Guarantee</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-bold mb-3">Developer Info</h4>
+          <ul class="space-y-1.5 text-xs text-slate-300">
+            <li class="font-bold text-white">Saksham Singh</li>
+            <li>B.Tech CSE • Section CSE - 12</li>
+            <li class="font-mono text-crave-gold">Roll No. 2026B01010179</li>
+            <li>ABES Engineering College</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto mt-8 pt-6 border-t border-white/10 text-center text-xs text-slate-400 space-y-1">
+        <p>
+          Designed & Developed by <span class="text-crave-gold font-bold">Saksham Singh</span> • B.Tech CSE, Section CSE - 12 • Roll No. <span class="font-mono text-white">2026B01010179</span> • ABES
+        </p>
+        <p class="text-[11px] text-slate-500">
+          CraveRush is a creative educational fast food e-commerce web application built with HTML, Tailwind CSS & JavaScript.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- SLIDE-OVER SHOPPING CART DRAWER                           -->
+  <!-- ========================================================= -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 pointer-events-none">
+    <div id="cartBackdrop" onclick="closeCart()" class="drawer-backdrop absolute inset-0 bg-crave-charcoal/70 backdrop-blur-xs opacity-0"></div>
+
+    <aside id="cartPanel" class="drawer-panel absolute right-0 top-0 h-full w-full max-w-md bg-crave-cream shadow-2xl flex flex-col translate-x-full pointer-events-auto">
+      <div class="bg-crave-charcoal text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-bag-shopping text-crave-gold text-lg"></i>
+          <h3 class="font-extrabold text-base">Your Order (<span id="drawerItemCount">0</span>)</h3>
+        </div>
+        <button onclick="closeCart()" aria-label="Close cart" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Free Delivery Progress Banner -->
+      <div id="deliveryBanner" class="bg-amber-100 border-b border-amber-200 px-5 py-2.5 text-xs text-crave-charcoal font-medium flex items-center gap-2">
+        <i class="fa-solid fa-motorcycle text-crave-crimson"></i>
+        <span id="deliveryMsg">Add items worth ₹299+ for FREE Express Delivery!</span>
+      </div>
+
+      <!-- Cart Items List -->
+      <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Promo + Totals Footer -->
+      <div id="cartFooter" class="border-t border-orange-200 bg-white p-5 space-y-3">
+        <!-- Promo Code Input -->
+        <div class="flex gap-2">
+          <input
+            id="promoInput"
+            type="text"
+            placeholder="Promo code (try CRAVE20)"
+            class="flex-1 bg-crave-cream border border-orange-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold uppercase outline-none focus:ring-2 focus:ring-crave-amber"
+          />
+          <button
+            type="button"
+            onclick="applyPromoCode()"
+            class="bg-crave-charcoal hover:bg-crave-crimson text-white text-xs font-bold px-4 py-2 rounded-xl transition cursor-pointer"
+          >
+            Apply
+          </button>
+        </div>
+        <p id="promoFeedback" class="text-[11px] font-semibold hidden"></p>
+
+        <!-- Price Breakdown -->
+        <div class="space-y-1.5 text-xs sm:text-sm pt-1">
+          <div class="flex justify-between text-slate-600">
+            <span>Item Subtotal</span>
+            <span id="cartSubtotal" class="font-semibold">₹0</span>
+          </div>
+          <div class="flex justify-between text-emerald-700 font-semibold">
+            <span>Discount & Promo Savings</span>
+            <span id="cartSavings">-₹0</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Express Delivery</span>
+            <span id="cartDelivery" class="font-semibold text-crave-charcoal">₹0</span>
+          </div>
+          <div class="flex justify-between text-base font-black text-crave-charcoal border-t border-slate-200 pt-2">
+            <span>To Pay</span>
+            <span id="cartTotal">₹0</span>
+          </div>
+        </div>
+
+        <button
+          onclick="handleCheckout()"
+          class="w-full bg-crave-crimson hover:bg-crave-crimsonHover active:scale-[0.98] text-white font-extrabold py-3 rounded-xl shadow-lg transition cursor-pointer"
+        >
+          Place Order Now <i class="fa-solid fa-arrow-right ml-1.5"></i>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- QUICK VIEW CUSTOMIZATION MODAL                            -->
+  <!-- ========================================================= -->
+  <div id="quickViewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeQuickView()" class="absolute inset-0 bg-crave-charcoal/75 backdrop-blur-sm"></div>
+    <div id="quickViewContent" class="relative z-10 bg-white rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden max-h-[92vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- DEVELOPER ACKNOWLEDGEMENT MODAL                           -->
+  <!-- ========================================================= -->
+  <div id="devModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div onclick="closeDevModal()" class="absolute inset-0 bg-crave-charcoal/80 backdrop-blur-sm"></div>
+    <div class="relative z-10 bg-crave-charcoal text-white rounded-3xl p-7 max-w-sm w-full border border-crave-gold/40 shadow-2xl text-center">
+      <button onclick="closeDevModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full hover:bg-white/10 text-slate-300 cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-crave-crimson via-crave-amber to-crave-gold text-white font-black text-2xl flex items-center justify-center shadow-lg mb-3">
+        SS
+      </div>
+      <p class="text-[11px] uppercase tracking-widest text-crave-gold font-extrabold">Project Acknowledgement</p>
+      <h3 class="text-2xl font-black mt-1">Saksham Singh</h3>
+      <p class="text-xs text-slate-300 mt-1">B.Tech CSE • Section CSE - 12</p>
+      <div class="mt-3 flex flex-col gap-1.5 items-center">
+        <span class="px-3.5 py-1 rounded-full bg-white/10 font-mono text-xs text-crave-gold border border-white/10">
+          Roll No. 2026B01010179
+        </span>
+        <span class="text-xs text-slate-300 font-semibold">ABES Engineering College</span>
+      </div>
+      <p class="text-xs text-slate-400 mt-4 leading-relaxed">
+        CraveRush combines modern fast-food aesthetics with full e-commerce interactivity: live search, customization modals, promo codes, and a live animated order tracker.
+      </p>
+      <button onclick="closeDevModal()" class="mt-5 w-full bg-gradient-to-r from-crave-crimson to-crave-amber hover:opacity-95 text-white font-extrabold py-2.5 rounded-xl text-sm shadow transition cursor-pointer">
+        Back to CraveRush
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT LOGIC                                          -->
+  <!-- ========================================================= -->
+  <script>
+    // ---------- INLINE SVG FOOD ILLUSTRATIONS ----------
+    function foodSVG(type) {
+      const icons = {
+        burger: `<svg viewBox="0 0 200 160" class="w-40 h-32 drop-shadow-xl">
+          <ellipse cx="100" cy="140" rx="68" ry="12" fill="rgba(0,0,0,0.18)"/>
+          <path d="M40 76 C40 34 160 34 160 76 Z" fill="#F77F00"/>
+          <circle cx="72" cy="54" r="3" fill="#FCBF49"/><circle cx="100" cy="48" r="3" fill="#FCBF49"/><circle cx="128" cy="55" r="3" fill="#FCBF49"/>
+          <rect x="36" y="76" width="128" height="12" rx="6" fill="#22C55E"/>
+          <rect x="38" y="88" width="124" height="16" rx="8" fill="#5C2C16"/>
+          <polygon points="44,88 156,88 148,100 100,108 56,98" fill="#FCBF49"/>
+          <rect x="40" y="106" width="120" height="10" rx="5" fill="#DC2626"/>
+          <path d="M38 118 Q100 132 162 118 L156 130 Q100 140 44 130 Z" fill="#E06C00"/>
+        </svg>`,
+        pizza: `<svg viewBox="0 0 200 160" class="w-40 h-32 drop-shadow-xl">
+          <ellipse cx="100" cy="142" rx="65" ry="10" fill="rgba(0,0,0,0.18)"/>
+          <polygon points="100,24 166,128 34,128" fill="#FCBF49" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M34 128 Q100 144 166 128 L160 116 Q100 130 40 116 Z" fill="#B45309"/>
+          <circle cx="100" cy="68" r="10" fill="#D62828"/><circle cx="80" cy="98" r="11" fill="#D62828"/><circle cx="122" cy="100" r="10" fill="#D62828"/>
+          <circle cx="102" cy="106" r="5" fill="#16A34A"/><circle cx="92" cy="82" r="4" fill="#16A34A"/>
+        </svg>`,
+        fries: `<svg viewBox="0 0 200 160" class="w-40 h-32 drop-shadow-xl">
+          <ellipse cx="100" cy="144" rx="52" ry="9" fill="rgba(0,0,0,0.18)"/>
+          <rect x="64" y="28" width="12" height="65" rx="4" fill="#FBBF24" transform="rotate(-12 64 28)"/>
+          <rect x="82" y="20" width="12" height="72" rx="4" fill="#F59E0B"/>
+          <rect x="102" y="24" width="12" height="68" rx="4" fill="#FCBF49" transform="rotate(6 102 24)"/>
+          <rect x="122" y="32" width="12" height="62" rx="4" fill="#F59E0B" transform="rotate(14 122 32)"/>
+          <path d="M52 72 L148 72 L134 136 Q100 144 66 136 Z" fill="#D62828"/>
+          <circle cx="100" cy="104" r="14" fill="#FCBF49"/>
+        </svg>`,
+        drink: `<svg viewBox="0 0 200 160" class="w-40 h-32 drop-shadow-xl">
+          <ellipse cx="100" cy="144" rx="40" ry="8" fill="rgba(0,0,0,0.18)"/>
+          <rect x="110" y="12" width="7" height="45" rx="3" fill="#D62828" transform="rotate(14 110 12)"/>
+          <path d="M64 48 L136 48 L122 138 Q100 144 78 138 Z" fill="#FEF3C7" stroke="#92400E" stroke-width="3"/>
+          <path d="M68 62 L132 62 L120 132 Q100 138 80 132 Z" fill="#78350F"/>
+          <ellipse cx="100" cy="48" rx="36" ry="12" fill="#FFFFFF"/>
+          <circle cx="92" cy="40" r="10" fill="#FFFFFF"/><circle cx="108" cy="40" r="10" fill="#FFFFFF"/>
+        </svg>`,
+        combo: `<svg viewBox="0 0 200 160" class="w-40 h-32 drop-shadow-xl">
+          <ellipse cx="100" cy="144" rx="76" ry="10" fill="rgba(0,0,0,0.18)"/>
+          <rect x="128" y="34" width="38" height="94" rx="6" fill="#D62828"/>
+          <rect x="124" y="28" width="46" height="10" rx="5" fill="#FCBF49"/>
+          <rect x="148" y="12" width="5" height="22" fill="#FFFFFF" transform="rotate(10 148 12)"/>
+          <path d="M36 90 C36 58 118 58 118 90 Z" fill="#F77F00"/>
+          <rect x="34" y="90" width="86" height="10" rx="5" fill="#22C55E"/>
+          <rect x="36" y="100" width="82" height="12" rx="6" fill="#5C2C16"/>
+          <rect x="36" y="112" width="82" height="12" rx="6" fill="#E06C00"/>
+        </svg>`,
+        dessert: `<svg viewBox="0 0 200 160" class="w-40 h-32 drop-shadow-xl">
+          <ellipse cx="100" cy="142" rx="62" ry="10" fill="rgba(0,0,0,0.18)"/>
+          <rect x="52" y="76" width="96" height="58" rx="14" fill="#451A03"/>
+          <path d="M52 88 Q76 108 100 88 Q124 108 148 88 L148 76 Q100 62 52 76 Z" fill="#D97706"/>
+          <circle cx="100" cy="60" r="14" fill="#DC2626"/>
+          <path d="M100 46 Q112 28 122 36" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      };
+      return icons[type] || icons.burger;
+    }
+
+    // ---------- 12 MENU ITEMS ----------
+    const MENU_ITEMS = [
+      {
+        id: 1,
+        name: "Inferno Double Smash Burger",
+        category: "Burgers",
+        price: 249,
+        mrp: 319,
+        rating: 4.9,
+        reviews: 1840,
+        prepTime: "15 mins",
+        veg: false,
+        bg: "from-orange-100 to-amber-50",
+        svg: "burger",
+        desc: "Two crispy-edged smashed patties, double melted cheddar, smoky chipotle sauce & jalapeños."
+      },
+      {
+        id: 2,
+        name: "Crispy Paneer Maharaja Burger",
+        category: "Burgers",
+        price: 199,
+        mrp: 249,
+        rating: 4.7,
+        reviews: 1290,
+        prepTime: "14 mins",
+        veg: true,
+        bg: "from-amber-100 to-orange-50",
+        svg: "burger",
+        desc: "Golden-fried spiced paneer slab with creamy tandoori mayo, crunchy lettuce & pickled onions."
+      },
+      {
+        id: 3,
+        name: "Fiery Peri-Peri Farmhouse Pizza",
+        category: "Pizzas",
+        price: 399,
+        mrp: 499,
+        rating: 4.8,
+        reviews: 2150,
+        prepTime: "18 mins",
+        veg: true,
+        bg: "from-red-100 to-orange-50",
+        svg: "pizza",
+        desc: "Stone-baked crust topped with spicy peri-peri sauce, bell peppers, red paprika & gooey mozzarella."
+      },
+      {
+        id: 4,
+        name: "Smoked Chicken Pepperoni Pizza",
+        category: "Pizzas",
+        price: 449,
+        mrp: 549,
+        rating: 4.9,
+        reviews: 1620,
+        prepTime: "20 mins",
+        veg: false,
+        bg: "from-rose-100 to-amber-50",
+        svg: "pizza",
+        desc: "Classic crisp pepperoni rings layered over herb tomato sauce and bubbling extra cheese."
+      },
+      {
+        id: 5,
+        name: "Volcano Cheesy Loaded Fries",
+        category: "Sides",
+        price: 149,
+        mrp: 199,
+        rating: 4.6,
+        reviews: 3120,
+        prepTime: "10 mins",
+        veg: true,
+        bg: "from-yellow-100 to-orange-50",
+        svg: "fries",
+        desc: "Golden skin-on fries drenched in molten jalapeño cheese sauce and fiery peri-peri dust."
+      },
+      {
+        id: 6,
+        name: "Garlic Herb Chicken Strips (6 pcs)",
+        category: "Sides",
+        price: 219,
+        mrp: 279,
+        rating: 4.7,
+        reviews: 980,
+        prepTime: "12 mins",
+        veg: false,
+        bg: "from-orange-100 to-red-50",
+        svg: "fries",
+        desc: "Ultra-crunchy boneless chicken tenders tossed in roasted garlic butter with creamy ranch dip."
+      },
+      {
+        id: 7,
+        name: "Belgian Dark Choco Freakshake",
+        category: "Drinks",
+        price: 169,
+        mrp: 219,
+        rating: 4.8,
+        reviews: 1450,
+        prepTime: "8 mins",
+        veg: true,
+        bg: "from-amber-100 to-yellow-50",
+        svg: "drink",
+        desc: "Thick velvety dark chocolate milkshake crowned with whipped cream and brownie crumbles."
+      },
+      {
+        id: 8,
+        name: "Blood Orange Mint Mojito",
+        category: "Drinks",
+        price: 119,
+        mrp: 159,
+        rating: 4.5,
+        reviews: 890,
+        prepTime: "5 mins",
+        veg: true,
+        bg: "from-red-100 to-yellow-50",
+        svg: "drink",
+        desc: "Ice-cold sparkling blood orange cooler infused with crushed mint leaves and tangy lime."
+      },
+      {
+        id: 9,
+        name: "CraveRush Ultimate Solo Combo",
+        category: "Combos",
+        price: 349,
+        mrp: 479,
+        rating: 4.9,
+        reviews: 2780,
+        prepTime: "16 mins",
+        veg: false,
+        bg: "from-red-100 to-amber-100",
+        svg: "combo",
+        desc: "1 Inferno Smash Burger + Regular Peri-Peri Fries + 1 Chilled Blood Orange Mojito."
+      },
+      {
+        id: 10,
+        name: "Squad Pizza & Fries Party Box",
+        category: "Combos",
+        price: 699,
+        mrp: 949,
+        rating: 4.8,
+        reviews: 1540,
+        prepTime: "20 mins",
+        veg: true,
+        bg: "from-orange-100 to-red-100",
+        svg: "combo",
+        desc: "2 Medium Veg Pizzas + 1 Volcano Loaded Fries + 2 Sparkling Mojitos — built for sharing!"
+      },
+      {
+        id: 11,
+        name: "Molten Choco Lava Cake",
+        category: "Desserts",
+        price: 129,
+        mrp: 169,
+        rating: 4.9,
+        reviews: 4210,
+        prepTime: "9 mins",
+        veg: true,
+        bg: "from-amber-100 to-stone-100",
+        svg: "dessert",
+        desc: "Warm, decadent chocolate cake with a rich gooey molten fudge center that oozes on first bite."
+      },
+      {
+        id: 12,
+        name: "Caramel Brownie Sundae Jar",
+        category: "Desserts",
+        price: 159,
+        mrp: 199,
+        rating: 4.7,
+        reviews: 1120,
+        prepTime: "7 mins",
+        veg: true,
+        bg: "from-orange-100 to-amber-100",
+        svg: "dessert",
+        desc: "Layered walnut brownie chunks, vanilla bean scoop, salted caramel drizzle & choco chips."
+      }
+    ];
+
+    const HERO_SLIDES = [
+      {
+        tag: "20-Minute Express Delivery",
+        title: "Hot, Cheesy & At Your Door Fast",
+        subtitle: "Crave-worthy smash burgers, stone-fired pizzas & loaded fries delivered piping hot across Ghaziabad / Noida.",
+        cta: "Order Combos",
+        category: "Combos",
+        gradient: "from-[#1E1E24] via-[#7F1D1D] to-[#D62828]",
+        badgeColor: "text-[#FCBF49]"
+      },
+      {
+        tag: "Promo Code: CRAVE20",
+        title: "Flat 20% Off Your First Rush",
+        subtitle: "Apply CRAVE20 inside your cart drawer and unlock instant savings on all burgers, pizzas & desserts.",
+        cta: "Explore Burgers",
+        category: "Burgers",
+        gradient: "from-[#1E1E24] via-[#9A3412] to-[#F77F00]",
+        badgeColor: "text-amber-200"
+      },
+      {
+        tag: "Late Night Cravings",
+        title: "Stone-Fired Pizzas & Thick Shakes",
+        subtitle: "Hand-stretched crusts baked to perfection, paired with icy Belgian shakes and molten lava cake.",
+        cta: "Shop Pizzas",
+        category: "Pizzas",
+        gradient: "from-[#2A2A33] via-[#991B1B] to-[#F77F00]",
+        badgeColor: "text-[#FCBF49]"
+      }
+    ];
+
+    const CATEGORIES = ["All", "Burgers", "Pizzas", "Sides", "Drinks", "Combos", "Desserts"];
+
+    // ---------- STATE ----------
+    let state = {
+      category: "All",
+      search: "",
+      sort: "featured",
+      cart: [],
+      promoApplied: false,
+      heroIndex: 0
+    };
+
+    let heroTimer = null;
+
+    // ---------- HELPERS ----------
+    const formatINR = (val) => "₹" + Math.round(val).toLocaleString("en-IN");
+
+    function showToast(msg, icon = "fa-circle-check") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast-anim bg-crave-charcoal text-white px-4 py-2.5 rounded-full shadow-2xl border border-crave-gold/30 text-xs sm:text-sm font-semibold flex items-center gap-2";
+      toast.innerHTML = `<i class="fa-solid ${icon} text-crave-gold"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 2400);
+    }
+
+    function dietBadge(isVeg) {
+      const color = isVeg ? "#16A34A" : "#D62828";
+      return `<span class="diet-box border" style="border-color:${color}" title="${isVeg ? 'Vegetarian' : 'Non-Vegetarian'}">
+        <span class="diet-dot" style="background:${color}"></span>
+      </span>`;
+    }
+
+    // ---------- HERO CAROUSEL ----------
+    function renderHero() {
+      const container = document.getElementById("heroCarousel");
+      const dots = document.getElementById("heroDots");
+
+      container.innerHTML = HERO_SLIDES.map((s, idx) => `
+        <div class="absolute inset-0 bg-gradient-to-r ${s.gradient} flex items-center px-6 sm:px-14 md:px-20 transition-opacity duration-700 ${idx === state.heroIndex ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'}">
+          <div class="max-w-2xl text-white pb-12 sm:pb-16">
+            <span class="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold uppercase tracking-widest ${s.badgeColor} bg-black/25 px-3 py-1 rounded-full mb-3 border border-white/15">
+              <i class="fa-solid fa-fire"></i> ${s.tag}
+            </span>
+            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight">
+              ${s.title}
+            </h1>
+            <p class="text-xs sm:text-base text-orange-50/90 mt-3 max-w-xl leading-relaxed">
+              ${s.subtitle}
+            </p>
+            <button
+              onclick="setCategory('${s.category}')"
+              class="mt-5 bg-crave-gold hover:bg-crave-amber text-crave-charcoal font-black text-xs sm:text-sm px-6 py-2.5 rounded-full shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              ${s.cta} <i class="fa-solid fa-arrow-right ml-1.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = HERO_SLIDES.map((_, idx) => `
+        <button
+          onclick="goToSlide(${idx})"
+          aria-label="Go to slide ${idx + 1}"
+          class="h-2 rounded-full transition-all cursor-pointer ${idx === state.heroIndex ? 'w-8 bg-crave-crimson' : 'w-2 bg-slate-500/50 hover:bg-white'}"
+        ></button>
+      `).join("");
+    }
+
+    function nextSlide() { state.heroIndex = (state.heroIndex + 1) % HERO_SLIDES.length; renderHero(); }
+    function prevSlide() { state.heroIndex = (state.heroIndex - 1 + HERO_SLIDES.length) % HERO_SLIDES.length; renderHero(); }
+    function goToSlide(idx) { state.heroIndex = idx; renderHero(); restartHeroTimer(); }
+    function restartHeroTimer() { if (heroTimer) clearInterval(heroTimer); heroTimer = setInterval(nextSlide, 5500); }
+
+    // ---------- CATEGORIES & FILTERING ----------
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = state.category === cat;
+        return `
+          <button
+            onclick="setCategory('${cat}')"
+            class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+              active
+                ? 'bg-crave-crimson text-white shadow-md'
+                : 'bg-crave-cream text-crave-charcoal hover:bg-orange-100'
+            }"
+          >${cat}</button>
+        `;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      document.getElementById("searchCategorySelect").value = cat;
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function resetFilters() {
+      state.category = "All";
+      state.search = "";
+      state.sort = "featured";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("searchCategorySelect").value = "All";
+      document.getElementById("sortSelect").value = "featured";
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function getFilteredMenu() {
+      let list = [...MENU_ITEMS];
+      if (state.category !== "All") list = list.filter(i => i.category === state.category);
+      if (state.search.trim()) {
+        const q = state.search.toLowerCase().trim();
+        list = list.filter(i =>
+          i.name.toLowerCase().includes(q) ||
+          i.category.toLowerCase().includes(q) ||
+          i.desc.toLowerCase().includes(q)
+        );
+      }
+      if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+      if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+      if (state.sort === "rating") list.sort((a, b) => b.rating - a.rating);
+      return list;
+    }
+
+    // ---------- RENDER MENU GRID ----------
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const empty = document.getElementById("emptyState");
+      const countEl = document.getElementById("resultsCount");
+      const items = getFilteredMenu();
+
+      countEl.textContent = `Showing ${items.length} item${items.length === 1 ? '' : 's'}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      grid.innerHTML = items.map(item => {
+        const discount = Math.round(((item.mrp - item.price) / item.mrp) * 100);
+        return `
+          <article class="food-card bg-white rounded-2xl border border-orange-200/70 overflow-hidden flex flex-col">
+            <!-- Styled SVG Visual Area -->
+            <div onclick="openQuickView(${item.id})" class="relative h-48 bg-gradient-to-br ${item.bg} flex items-center justify-center cursor-pointer group overflow-hidden">
+              <div class="group-hover:scale-110 transition duration-300">
+                ${foodSVG(item.svg)}
+              </div>
+
+              <!-- Discount Badge -->
+              <span class="absolute top-3 left-3 bg-crave-crimson text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                -${discount}% OFF
+              </span>
+
+              <!-- Prep Time Badge -->
+              <span class="absolute top-3 right-3 bg-crave-charcoal/90 text-crave-gold text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow">
+                <i class="fa-solid fa-clock"></i> ${item.prepTime}
+              </span>
+
+              <!-- Quick View Overlay -->
+              <div class="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/45 to-transparent opacity-0 group-hover:opacity-100 transition flex justify-center">
+                <span class="bg-white text-crave-charcoal text-[11px] font-extrabold px-3 py-1 rounded-full shadow">
+                  <i class="fa-solid fa-sliders mr-1 text-crave-crimson"></i> Customize / Quick View
+                </span>
+              </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 flex flex-col flex-1">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex items-center gap-1.5">
+                  ${dietBadge(item.veg)}
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-crave-amber">${item.category}</span>
+                </div>
+                <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-xs font-extrabold px-2 py-0.5 rounded-full">
+                  <i class="fa-solid fa-star text-[10px]"></i> ${item.rating}
+                </span>
+              </div>
+
+              <h3 onclick="openQuickView(${item.id})" class="text-sm sm:text-base font-extrabold text-crave-charcoal hover:text-crave-crimson cursor-pointer transition leading-snug line-clamp-1">
+                ${item.name}
+              </h3>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">
+                ${item.desc}
+              </p>
+
+              <!-- Price + CTA -->
+              <div class="mt-4 pt-3 border-t border-orange-100 flex items-center justify-between gap-2 mt-auto">
+                <div>
+                  <span class="text-lg font-black text-crave-charcoal">${formatINR(item.price)}</span>
+                  <span class="text-xs text-slate-400 line-through ml-1">${formatINR(item.mrp)}</span>
+                </div>
+                <button
+                  onclick="addToCart(${item.id})"
+                  class="bg-crave-gold hover:bg-crave-amber active:scale-95 text-crave-charcoal font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer"
+                >
+                  <i class="fa-solid fa-plus mr-1"></i> Add
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ---------- CART & PROMO LOGIC ----------
+    function addToCart(id, custom = null) {
+      const item = MENU_ITEMS.find(i => i.id === id);
+      if (!item) return;
+
+      const extraCost = custom ? custom.extraCost : 0;
+      const key = custom ? `${id}-${custom.size}-${custom.spice}-${custom.toppings.join(',')}` : `${id}-std`;
+      const existing = state.cart.find(c => c.key === key);
+
+      if (existing) {
+        existing.qty += custom ? custom.qty : 1;
+      } else {
+        state.cart.push({
+          key,
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          svg: item.svg,
+          veg: item.veg,
+          unitPrice: item.price + extraCost,
+          unitMrp: item.mrp + extraCost,
+          qty: custom ? custom.qty : 1,
+          meta: custom ? `${custom.size} • ${custom.spice}${custom.toppings.length ? ' • +' + custom.toppings.join(', ') : ''}` : "Standard"
+        });
+      }
+
+      updateCartUI();
+      showToast(`Added "${item.name}" to your cart!`);
+    }
+
+    function updateQty(key, delta) {
+      const item = state.cart.find(c => c.key === key);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) state.cart = state.cart.filter(c => c.key !== key);
+      updateCartUI();
+    }
+
+    function removeItem(key) {
+      state.cart = state.cart.filter(c => c.key !== key);
+      updateCartUI();
+      showToast("Item removed", "fa-trash-can");
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById("promoInput").value.trim().toUpperCase();
+      const feedback = document.getElementById("promoFeedback");
+      feedback.classList.remove("hidden", "text-emerald-700", "text-rose-600");
+
+      if (input === "CRAVE20") {
+        state.promoApplied = true;
+        feedback.textContent = "Promo CRAVE20 applied! You unlocked 20% extra off.";
+        feedback.classList.add("text-emerald-700");
+        showToast("CRAVE20 applied — 20% off!", "fa-tag");
+      } else {
+        state.promoApplied = false;
+        feedback.textContent = "Invalid code. Try CRAVE20 for 20% off.";
+        feedback.classList.add("text-rose-600");
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = state.cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = state.cart.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const mrpTotal = state.cart.reduce((s, i) => s + i.unitMrp * i.qty, 0);
+      const baseSavings = mrpTotal - subtotal;
+      const promoDiscount = state.promoApplied ? subtotal * 0.2 : 0;
+      const deliveryFee = subtotal === 0 ? 0 : (subtotal >= 299 ? 0 : 39);
+      const grandTotal = subtotal - promoDiscount + deliveryFee;
+
+      document.getElementById("cartCountBadge").textContent = count;
+      document.getElementById("drawerItemCount").textContent = count;
+      document.getElementById("cartSubtotal").textContent = formatINR(subtotal);
+      document.getElementById("cartSavings").textContent = "-" + formatINR(baseSavings + promoDiscount);
+      document.getElementById("cartDelivery").textContent = deliveryFee === 0 ? "FREE" : formatINR(deliveryFee);
+      document.getElementById("cartTotal").textContent = formatINR(grandTotal);
+
+      const deliveryMsg = document.getElementById("deliveryMsg");
+      if (subtotal >= 299) {
+        deliveryMsg.textContent = "Awesome! You unlocked FREE 20-Min Express Delivery!";
+      } else if (subtotal > 0) {
+        deliveryMsg.textContent = `Add ${formatINR(299 - subtotal)} more for FREE Express Delivery!`;
+      } else {
+        deliveryMsg.textContent = "Add items worth ₹299+ for FREE Express Delivery!";
+      }
+
+      const container = document.getElementById("cartItemsContainer");
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400">
+            <i class="fa-solid fa-burger text-5xl mb-3 text-orange-200"></i>
+            <p class="font-extrabold text-crave-charcoal">Your cart is hungry!</p>
+            <p class="text-xs mt-1">Add crispy burgers, pizzas, or shakes to get started.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.cart.map(item => `
+        <div class="flex gap-3 bg-white border border-orange-100 rounded-2xl p-3 shadow-xs">
+          <div class="w-16 h-16 rounded-xl bg-orange-50 flex items-center justify-center shrink-0 overflow-hidden">
+            <div class="scale-[0.42]">${foodSVG(item.svg)}</div>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-xs sm:text-sm font-extrabold text-crave-charcoal leading-tight">${item.name}</h4>
+              <button onclick="removeItem('${item.key}')" class="text-slate-400 hover:text-crave-crimson text-xs cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5 truncate">${item.meta}</p>
+            <div class="flex items-center justify-between mt-2">
+              <span class="text-sm font-black text-crave-charcoal">${formatINR(item.unitPrice * item.qty)}</span>
+              <div class="flex items-center border border-orange-200 rounded-full overflow-hidden bg-crave-cream">
+                <button onclick="updateQty('${item.key}', -1)" class="w-7 h-6 flex items-center justify-center hover:bg-orange-100 text-xs font-black cursor-pointer">-</button>
+                <span class="w-6 text-center text-xs font-extrabold">${item.qty}</span>
+                <button onclick="updateQty('${item.key}', 1)" class="w-7 h-6 flex items-center justify-center hover:bg-orange-100 text-xs font-black cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openCart() {
+      const drawer = document.getElementById("cartDrawer");
+      drawer.classList.remove("pointer-events-none");
+      requestAnimationFrame(() => {
+        document.getElementById("cartBackdrop").classList.add("opacity-100");
+        document.getElementById("cartPanel").classList.remove("translate-x-full");
+      });
+    }
+
+    function closeCart() {
+      const drawer = document.getElementById("cartDrawer");
+      document.getElementById("cartBackdrop").classList.remove("opacity-100");
+      document.getElementById("cartPanel").classList.add("translate-x-full");
+      setTimeout(() => drawer.classList.add("pointer-events-none"), 300);
+    }
+
+    function handleCheckout() {
+      if (state.cart.length === 0) {
+        showToast("Add items to your cart first!", "fa-circle-exclamation");
+        return;
+      }
+
+      const container = document.getElementById("cartItemsContainer");
+      const orderId = "CR" + Math.floor(100000 + Math.random() * 900000);
+
+      container.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center text-center p-5">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-3 shadow-inner">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h4 class="text-xl font-black text-crave-charcoal">Order Confirmed!</h4>
+          <p class="text-xs text-slate-500 mt-1">Order ID: <span class="font-mono font-bold text-crave-charcoal">${orderId}</span></p>
+
+          <!-- Live Animated Order Tracker -->
+          <div class="w-full mt-6 bg-white border border-orange-200 rounded-2xl p-4 text-left space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-receipt"></i></span>
+              <div><p class="text-xs font-extrabold text-crave-charcoal">Order Received</p><p class="text-[10px] text-slate-500">Sent to Ghaziabad / Noida kitchen</p></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="step-active w-7 h-7 rounded-full bg-crave-crimson text-white flex items-center justify-center text-xs"><i class="fa-solid fa-fire-burner"></i></span>
+              <div><p class="text-xs font-extrabold text-crave-crimson">Preparing Your Feast</p><p class="text-[10px] text-slate-500">Fresh on the grill right now</p></div>
+            </div>
+            <div class="flex items-center gap-3 opacity-50">
+              <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-motorcycle"></i></span>
+              <div><p class="text-xs font-bold text-slate-700">Out for Delivery</p><p class="text-[10px] text-slate-500">ETA: 20 minutes</p></div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-crave-amber font-bold mt-4">Demo by Saksham Singh • 2026B01010179</p>
+        </div>
+      `;
+
+      state.cart = [];
+      state.promoApplied = false;
+      document.getElementById("promoInput").value = "";
+      document.getElementById("cartCountBadge").textContent = "0";
+      document.getElementById("drawerItemCount").textContent = "0";
+      document.getElementById("cartSubtotal").textContent = "₹0";
+      document.getElementById("cartSavings").textContent = "-₹0";
+      document.getElementById("cartDelivery").textContent = "₹0";
+      document.getElementById("cartTotal").textContent = "₹0";
+      showToast("Order placed! Preparing fresh now.");
+    }
+
+    // ---------- QUICK VIEW CUSTOMIZATION MODAL ----------
+    function openQuickView(id) {
+      const item = MENU_ITEMS.find(i => i.id === id);
+      if (!item) return;
+
+      const modal = document.getElementById("quickViewModal");
+      const content = document.getElementById("quickViewContent");
+
+      content.innerHTML = `
+        <button onclick="closeQuickView()" class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-white hover:bg-orange-100 text-crave-charcoal flex items-center justify-center shadow cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="bg-gradient-to-br ${item.bg} flex flex-col items-center justify-center p-8">
+          <div class="scale-110">${foodSVG(item.svg)}</div>
+          <span class="mt-4 inline-flex items-center gap-1.5 bg-crave-charcoal/90 text-crave-gold text-xs font-bold px-3 py-1 rounded-full">
+            <i class="fa-solid fa-clock"></i> Ready in ${item.prepTime}
+          </span>
+        </div>
+
+        <div class="p-6 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              ${dietBadge(item.veg)}
+              <span class="text-xs font-bold uppercase tracking-wider text-crave-amber">${item.category}</span>
+            </div>
+            <h2 class="text-xl font-black text-crave-charcoal leading-tight">${item.name}</h2>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${item.desc}</p>
+
+            <!-- Size Selector -->
+            <div class="mt-4">
+              <p class="text-xs font-extrabold text-crave-charcoal mb-2">Choose Size</p>
+              <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                <label class="cursor-pointer"><input type="radio" name="qvSize" value="Regular|0" checked class="peer sr-only" /><span class="block text-center py-2 rounded-xl border border-slate-200 peer-checked:border-crave-crimson peer-checked:bg-red-50 peer-checked:text-crave-crimson">Regular</span></label>
+                <label class="cursor-pointer"><input type="radio" name="qvSize" value="Large|60" class="peer sr-only" /><span class="block text-center py-2 rounded-xl border border-slate-200 peer-checked:border-crave-crimson peer-checked:bg-red-50 peer-checked:text-crave-crimson">Large +₹60</span></label>
+                <label class="cursor-pointer"><input type="radio" name="qvSize" value="Jumbo|110" class="peer sr-only" /><span class="block text-center py-2 rounded-xl border border-slate-200 peer-checked:border-crave-crimson peer-checked:bg-red-50 peer-checked:text-crave-crimson">Jumbo +₹110</span></label>
+              </div>
+            </div>
+
+            <!-- Spice Level -->
+            <div class="mt-3">
+              <p class="text-xs font-extrabold text-crave-charcoal mb-2">Spice Level</p>
+              <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+                <label class="cursor-pointer"><input type="radio" name="qvSpice" value="Mild" class="peer sr-only" /><span class="block text-center py-1.5 rounded-xl border border-slate-200 peer-checked:border-crave-amber peer-checked:bg-amber-50">Mild</span></label>
+                <label class="cursor-pointer"><input type="radio" name="qvSpice" value="Medium" checked class="peer sr-only" /><span class="block text-center py-1.5 rounded-xl border border-slate-200 peer-checked:border-crave-amber peer-checked:bg-amber-50">Medium</span></label>
+                <label class="cursor-pointer"><input type="radio" name="qvSpice" value="Fiery" class="peer sr-only" /><span class="block text-center py-1.5 rounded-xl border border-slate-200 peer-checked:border-crave-crimson peer-checked:bg-red-50 peer-checked:text-crave-crimson">Fiery 🔥</span></label>
+              </div>
+            </div>
+
+            <!-- Extra Toppings -->
+            <div class="mt-3">
+              <p class="text-xs font-extrabold text-crave-charcoal mb-1.5">Extra Toppings (+₹30 each)</p>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <label class="inline-flex items-center gap-1.5 bg-crave-cream px-2.5 py-1 rounded-lg border border-orange-200 cursor-pointer">
+                  <input type="checkbox" name="qvTop" value="Extra Cheese" class="accent-crave-crimson" /> Extra Cheese
+                </label>
+                <label class="inline-flex items-center gap-1.5 bg-crave-cream px-2.5 py-1 rounded-lg border border-orange-200 cursor-pointer">
+                  <input type="checkbox" name="qvTop" value="Jalapeños" class="accent-crave-crimson" /> Jalapeños
+                </label>
+                <label class="inline-flex items-center gap-1.5 bg-crave-cream px-2.5 py-1 rounded-lg border border-orange-200 cursor-pointer">
+                  <input type="checkbox" name="qvTop" value="Chipotle Dip" class="accent-crave-crimson" /> Chipotle Dip
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 pt-2">
+            <select id="qvQty" class="border border-orange-200 bg-crave-cream rounded-xl px-3 py-2.5 text-sm font-bold outline-none cursor-pointer">
+              <option value="1">Qty: 1</option>
+              <option value="2">Qty: 2</option>
+              <option value="3">Qty: 3</option>
+            </select>
+            <button
+              onclick="addCustomizedToCart(${item.id})"
+              class="flex-1 bg-crave-crimson hover:bg-crave-crimsonHover text-white font-extrabold py-2.5 rounded-xl shadow-md transition cursor-pointer"
+            >
+              Add to Cart • ${formatINR(item.price)}
+            </button>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function addCustomizedToCart(id) {
+      const sizeRaw = document.querySelector('input[name="qvSize"]:checked').value.split("|");
+      const spice = document.querySelector('input[name="qvSpice"]:checked').value;
+      const toppings = [...document.querySelectorAll('input[name="qvTop"]:checked')].map(el => el.value);
+      const qty = parseInt(document.getElementById("qvQty").value, 10);
+      const extraCost = parseInt(sizeRaw[1], 10) + toppings.length * 30;
+
+      addToCart(id, { size: sizeRaw[0], spice, toppings, qty, extraCost });
+      closeQuickView();
+    }
+
+    function closeQuickView() {
+      const modal = document.getElementById("quickViewModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ---------- DEVELOPER MODAL ----------
+    function openDevModal() {
+      const modal = document.getElementById("devModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDevModal() {
+      const modal = document.getElementById("devModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // ---------- INITIALIZATION ----------
+    window.addEventListener("DOMContentLoaded", () => {
+      renderHero();
+      restartHeroTimer();
+      renderCategoryTabs();
+      renderMenu();
+      updateCartUI();
+
+      document.getElementById("nextSlideBtn").addEventListener("click", () => { nextSlide(); restartHeroTimer(); });
+      document.getElementById("prevSlideBtn").addEventListener("click", () => { prevSlide(); restartHeroTimer(); });
+      document.getElementById("openCartBtn").addEventListener("click", openCart);
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderMenu();
+      });
+
+      document.getElementById("searchBtn").addEventListener("click", () => {
+        state.search = document.getElementById("searchInput").value;
+        renderMenu();
+      });
+
+      document.getElementById("searchCategorySelect").addEventListener("change", (e) => {
+        setCategory(e.target.value);
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sort = e.target.value;
+        renderMenu();
+      });
+    });
+  </script>
+</body>
+</html>
